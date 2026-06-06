@@ -11,6 +11,7 @@ Practical, runnable implementations of core Node.js concepts. Each folder is sel
 | Folder | What you'll learn |
 |--------|-------------------|
 | [`event-loop/`](./event-loop/README.md) | Call stack, callbacks, Promises, async/await, event loop execution order, Promise combinators |
+| [`threading/`](./threading/README.md) | Main thread vs libuv thread pool vs Worker threads, CPU vs I/O concurrency |
 
 ## How to Run
 
@@ -35,6 +36,10 @@ Node.js-Concepts/
 │   ├── 04-async-await.js        ← async/await, sequential vs parallel
 │   ├── 05-execution-order.js    ← nextTick → microtasks → timers → setImmediate
 │   ├── 06-promise-combinators.js← all, race, allSettled, any
+│   └── README.md
+├── threading/
+│   ├── 01-threading-model.js    ← main thread, libuv pool, Worker threads
+│   ├── fib-worker.js            ← worker script for CPU-bound fib(42)
 │   └── README.md
 └── README.md
 ```

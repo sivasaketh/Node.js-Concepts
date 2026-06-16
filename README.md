@@ -4,7 +4,8 @@ Practical, runnable implementations of core Node.js concepts. Each folder is sel
 
 ## Prerequisites
 
-- Node.js v18+ (no external dependencies — all examples use built-in modules)
+- Node.js v18+
+- Docker Desktop (for `rabbitmq/` and `docker/` examples)
 
 ## Concepts
 
@@ -13,6 +14,8 @@ Practical, runnable implementations of core Node.js concepts. Each folder is sel
 | [`event-loop/`](./event-loop/README.md) | Call stack, callbacks, Promises, async/await, event loop execution order, Promise combinators |
 | [`threading/`](./threading/README.md) | Main thread vs libuv thread pool vs Worker threads, CPU vs I/O concurrency |
 | [`auth/`](./auth/README.md) | JWT anatomy & verification, refresh token rotation, Express middleware, OAuth 2.0 + PKCE |
+| [`rabbitmq/`](./rabbitmq/README.md) | Queues, work queues, direct/fanout/topic exchanges, dead letter queues & retry pattern |
+| [`docker/`](./docker/README.md) | Dockerfile instructions, multi-stage builds, Docker Compose, CLI reference |
 
 ## How to Run
 
@@ -47,6 +50,21 @@ Node.js-Concepts/
 │   ├── 02-jwt-refresh.js        ← access + refresh token rotation, replay detection
 │   ├── 03-jwt-middleware.js     ← authenticate + authorize(role) Express middleware
 │   ├── 04-oauth2-pkce.js        ← full OAuth 2.0 Authorization Code + PKCE flow
+│   └── README.md
+├── rabbitmq/
+│   ├── 01-basic-queue.js        ← queue, producer, consumer, ack/nack
+│   ├── 02-work-queues.js        ← competing consumers, prefetch, fair dispatch
+│   ├── 03-exchange-direct.js    ← route by exact routing key
+│   ├── 04-exchange-fanout.js    ← broadcast to all consumers
+│   ├── 05-exchange-topic.js     ← wildcard routing (* and #)
+│   ├── 06-dead-letter-queue.js  ← rejection, TTL expiry, retry pattern
+│   ├── docker-compose.yml       ← RabbitMQ + management UI
+│   └── README.md
+├── docker/
+│   ├── 01-dockerfile/           ← every Dockerfile instruction explained
+│   ├── 02-multistage/           ← single-stage vs multi-stage, size comparison
+│   ├── 03-compose/              ← Node + Redis, networks, volumes, healthcheck
+│   ├── 04-cli-reference.md      ← all Docker CLI commands annotated
 │   └── README.md
 └── README.md
 ```

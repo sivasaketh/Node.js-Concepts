@@ -1,0 +1,107 @@
+# =============================================================================
+# Docker Compose — multi-container app
+# Start:  docker compose up
+# Stop:   docker compose down
+# Rebuild:docker compose up --build
+# =============================================================================
+#
+# This file defines two services:
+#   api   — Node.js Express app (built from local Dockerfile)
+#   redis — Redis cache (pulled from Docker Hub)
+#
+# Key concepts demonstrated:
+#   build         — build image from a Dockerfile instead of pulling one
+#   env_file      — load environment variables from a .env file
+#   depends_on    — start redis before api
+#   healthcheck   — define how Docker knows a service is ready
+#   networks      — isolated network so services talk by name, not IP
+#   volumes       — persist Redis data across container restarts
+#   restart       — auto-restart policy
+
+services:
+
+  # ── api ────────────────────────────────────────────────────────────────────
+  api:
+    # build: tells Compose to build an image from the Dockerfile in this dir.
+    # If you had a pre-built image instead: `image: myapp:1.0`
+    build:
+      context: .           # path to the build context (where Dockerfile lives)
+      dockerfile: Dockerfile
+
+    container_name: compose-api
+
+    ports:
+      - "3000:3000"        # host:container — exposes port 3000 to your machine
+                           # Remove this in production; use a reverse proxy instead
+
+    # env_file loads variables from a file into the container environment.
+    # Useful for keeping secrets out of docker-compose.yml.
+    # Variables here override anything set in the Dockerfile ENV instruction.
+    env_file:
+      - .env.example       # in production, use .env (gitignored)
+
+    # depends_on controls START ORDER, not readiness.
+    # Without `condition: service_healthy`, Compose starts api immediately
+    # after redis container starts — but Redis might not be ready yet.
+    # With healthcheck condition, Compose waits until Redis passes its health check.
+    depends_on:
+      redis:
+        condition: service_healthy
+
+    # networks: which networks this service joins.
+    # Services on the same network can reach each other by service name.
+    # api can call `redis:6379` because both are on app-network.
+    networks:
+      - app-network
+
+    # restart policy:
+    #   no             — never restart (default)
+    #   always         — always restart, even on clean exit
+    #   on-failure     — restart only if exit code is non-zero
+    #   unless-stopped — restart always, except when manually stopped
+    restart: unless-stopped
+
+  # ── redis ──────────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine  # pull from Docker Hub — no Dockerfile needed
+
+    container_name: compose-redis
+
+    # No ports exposed to host intentionally.
+    # Redis is only reachable by other services on app-network.
+    # Exposing Redis to the host is a common security mistake.
+
+    # healthcheck: Docker runs this command periodically to check if the
+    # service is ready. Other services with `condition: service_healthy`
+    # wait until this passes before starting.
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]   # must return PONG
+      interval: 5s    # run every 5 seconds
+      timeout: 3s     # fail if no response in 3 seconds
+      retries: 3      # mark unhealthy after 3 consecutive failures
+      start_period: 5s # grace period before health checks begin
+
+    # volumes: mount a named volume to persist Redis data.
+    # Without this, all data is lost when the container is removed.
+    # redis-data:/data maps the named volume to Redis's data directory.
+    volumes:
+      - redis-data:/data
+
+    networks:
+      - app-network
+
+    restart: unless-stopped
+
+# ── Top-level volumes ─────────────────────────────────────────────────────────
+# Named volumes are managed by Docker — they persist across `docker compose down`.
+# Destroyed only with: docker compose down -v
+volumes:
+  redis-data:
+
+# ── Top-level networks ────────────────────────────────────────────────────────
+# Creates an isolated bridge network.
+# Services NOT on this network cannot reach api or redis.
+# Default driver is 'bridge' — suitable for single-host deployments.
+networks:
+  app-network:
+    driver: bridge

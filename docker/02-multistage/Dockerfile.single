@@ -1,0 +1,34 @@
+# =============================================================================
+# SINGLE-STAGE BUILD — naive approach
+# Build: docker build -f Dockerfile.single -t myapp:single .
+# =============================================================================
+#
+# Problem: one stage does everything.
+# ALL dependencies (including devDependencies like nodemon and eslint) end up
+# in the final image alongside the app.
+#
+# devDependencies you don't need at runtime:
+#   nodemon  (~5MB)  — dev server reload tool
+#   eslint   (~50MB) — code linter
+#
+# These are wasted space in production. They also expand the attack surface —
+# more packages = more potential vulnerabilities.
+
+FROM node:20-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+
+# npm install with no flags installs EVERYTHING including devDependencies
+RUN npm install
+
+COPY . .
+
+ENV NODE_ENV=production
+EXPOSE 3000
+USER node
+CMD ["node", "server.js"]
+
+# Final image contains: node runtime + express + nodemon + eslint + source
+# Image size: ~250MB+

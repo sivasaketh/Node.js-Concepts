@@ -1,0 +1,15 @@
+# .dockerignore works like .gitignore — excludes files from the build context.
+# The build context is everything Docker sends to the daemon on `docker build`.
+# Excluding node_modules is critical — without this:
+#   - Docker uploads your entire node_modules to the daemon (slow)
+#   - COPY . . would overwrite the freshly-installed modules from `npm install`
+
+node_modules
+npm-debug.log*
+.git
+.gitignore
+*.md
+.env
+.env.*
+coverage
+.nyc_output
